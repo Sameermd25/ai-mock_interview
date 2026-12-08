@@ -1,0 +1,8 @@
+{
+  "name": "ai-mock-interview",
+  "private": true,
+  "scripts": {
+    "build": "npm ci --prefix server && npm ci --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server"
+  }
+}
