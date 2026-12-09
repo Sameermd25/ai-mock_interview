@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import Feedback from './Feedback';
-import { ScoreRing } from './ui';
+import { Confetti, ScoreRing } from './ui';
 
-export default function Report({ interview }) {
+export default function Report({ interview, celebrate }) {
   const { report, questions } = interview;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      {celebrate && report.score >= 60 && <Confetti />}
       <section className="card rise flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
         <ScoreRing value={report.score} max={100} size={140} />
         <div>

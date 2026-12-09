@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { ErrorNote, Spinner, scoreColor } from '../components/ui';
+import { ErrorNote, Skeleton } from '../components/ui';
+import Insights from '../components/Insights';
+import { useToast } from '../context/ToastContext';
 
 const date = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -11,6 +13,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
+  const toast = useToast();
 
   useEffect(() => {
     api('/interviews').then((d) => setItems(d.interviews)).catch((e) => setError(e.message));
@@ -21,18 +24,11 @@ export default function Dashboard() {
     try {
       await api(`/interviews/${id}`, { method: 'DELETE' });
       setItems((list) => list.filter((i) => i._id !== id));
+      toast('Interview deleted');
     } catch (e) {
       setError(e.message);
     }
   };
-
-  const done = (items || []).filter((i) => i.status === 'completed');
-  const stats = [
-    ['Interviews finished', done.length],
-    ['Average score', done.length ? Math.round(done.reduce((s, i) => s + i.score, 0) / done.length) : '–'],
-    ['Best score', done.length ? Math.max(...done.map((i) => i.score)) : '–'],
-  ];
-  const trend = done.slice(0, 12).reverse();
 
   return (
     <div className="space-y-8">
@@ -41,7 +37,7 @@ export default function Dashboard() {
         <Link to="/new" className="btn-primary"><Plus size={18} /> New interview</Link>
       </div>
       <ErrorNote>{error}</ErrorNote>
-      {!items && !error && <Spinner />}
+      {!items && !error && <Skeleton />}
 
       {items?.length === 0 && (
         <div className="card text-center">
@@ -53,33 +49,9 @@ export default function Dashboard() {
 
       {items?.length > 0 && (
         <>
-          <section className="card grid gap-6 md:grid-cols-[1fr_1.2fr]">
-            <dl className="space-y-3">
-              {stats.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between border-b border-line pb-2">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="font-display text-2xl font-bold">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div>
-              <h2 className="mb-3 font-semibold">Your recent scores (out of 100)</h2>
-              {trend.length ? (
-                <div className="flex h-32 items-end gap-2">
-                  {trend.map((i) => (
-                    <Link key={i._id} to={`/interview/${i._id}`} title={`${i.role}: ${i.score}`}
-                      className="flex h-full max-w-12 flex-1 flex-col items-center justify-end gap-1 text-xs">
-                      <span>{i.score}</span>
-                      <span className="w-full rounded-t-md" style={{ height: `${Math.max(i.score, 3) * 0.8}%`, background: scoreColor(i.score) }} />
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted">Finish an interview to see your progress here.</p>
-              )}
-            </div>
-          </section>
+          <Insights interviews={items} />
 
+          <h2 className="text-xl font-bold">Your interviews</h2>
           <ul className="space-y-3">
             {items.map((i) => (
               <li key={i._id} className="card flex items-center gap-3 !p-4">

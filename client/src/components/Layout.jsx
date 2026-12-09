@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 import { LogOut, MessageSquareText, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { pathname } = useLocation();
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [demo, setDemo] = useState(false);
 
@@ -44,7 +45,9 @@ export default function Layout() {
         </nav>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16">
-        <Outlet />
+        <div key={pathname} className="page">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

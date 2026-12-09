@@ -6,14 +6,15 @@ export const token = {
   clear: () => localStorage.removeItem('token'),
 };
 
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, file } = {}) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
+  if (file) headers['Content-Type'] = 'application/pdf';
   if (token.get()) headers.Authorization = `Bearer ${token.get()}`;
 
   let res;
   try {
-    res = await fetch(BASE + path, { method, headers, body: body && JSON.stringify(body) });
+    res = await fetch(BASE + path, { method, headers, body: file || (body && JSON.stringify(body)) });
   } catch {
     throw new Error('Cannot reach the server. Check that it is running.');
   }
